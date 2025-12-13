@@ -1,10 +1,10 @@
 :root{
-  --bg:#fafbfc;
+  --bg:#fafcfb;
   --card:#ffffff;
   --text-primary:#1a1a1a;
-  --text-secondary:#6b7280;
-  --border:#e5e7eb;
-  --accent:#000000;
+  --text-secondary:#747474;
+  --border:hsl(0, 0%, 100%);
+  --accent:#00ff9d;
   --accent-hover:#333333;
   --danger:#dc2626;
   --success:#10b981;
@@ -29,7 +29,7 @@
 html,body{height:100%;margin:0}
 
 body{
-  background:#fafbfc;
+  background:#fafcfb;
   color:var(--text-secondary);
   line-height:1.6;
   letter-spacing:0.3px;
@@ -44,13 +44,13 @@ body{
 
 /* header */
 .site-header{
-  background:#fff;
+  background:#00ff9d;
   border-bottom:1px solid var(--border);
   position:sticky;
   top:0;
   z-index:50;
   backdrop-filter:blur(8px);
-  background:rgba(255,255,255,0.95);
+  background:rgba(0, 255, 153, 0.95);
 }
 
 .header-inner{
@@ -195,7 +195,7 @@ body{
 
 .btn.primary{
   background:var(--accent);
-  color:#fff;
+  color:#272626;
 }
 
 .btn.primary:hover{
@@ -693,7 +693,7 @@ label{
 
 .cat-image {
   width: 100%;
-  height: 280px;
+  height: 360px; /* aumentado para marco más grande */
   overflow: hidden;
   background:#f3f4f6;
 }
@@ -701,7 +701,7 @@ label{
 .cat-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition:var(--transition);
 }
 
@@ -710,7 +710,7 @@ label{
 }
 
 .category-card .btn {
-  width: 85%;
+  width: 50%;
   margin: 0 auto 20px;
   display: block;
 }
@@ -778,7 +778,7 @@ label{
 
   /* Category cards spacing */
   .category-card h2{font-size:1.15rem;margin:18px 12px}
-  .cat-image{height:220px}
+  .cat-image{height:260px}
 }
 
 /* Ensure buttons have comfortable tap size */

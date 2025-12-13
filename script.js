@@ -16,6 +16,51 @@ function formatMoney(num){
 
 /* --- Load products.json and render catalog --- */
 async function loadProducts(){
+  // Prefer loading from an Excel file (products.xlsx) if available.
+  try{
+    const xlsxRes = await fetch('products.xlsx');
+    if(xlsxRes && xlsxRes.ok){
+      const ab = await xlsxRes.arrayBuffer();
+      // SheetJS (XLSX) must be available on the page (added via CDN in index.html)
+      if(typeof XLSX === 'undefined'){
+        console.warn('SheetJS (XLSX) no está disponible. Asegúrate de incluir la librería en index.html. Se intentará products.json como fallback.');
+      } else {
+        const data = new Uint8Array(ab);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+        // Map rows to product objects expected by the app
+        products = rows.map(r => {
+          const imagesField = (r.images || r.Images || r.imagenes || r.Imagenes || '').toString();
+          const images = imagesField ? imagesField.split(/[,;|]/).map(s => s.trim()).filter(Boolean) : ['images/placeholder.jpg'];
+          const priceVal = r.price || r.Price || r.precio || r.Precio || 0;
+          const stockVal = r.stock !== undefined && r.stock !== '' ? (r.stock || r.Stock) : undefined;
+          return {
+            id: (r.id || r.ID || r.sku || r.SKU || (r.title || r.Title) + '').toString(),
+            title: r.title || r.Title || r.nombre || r.Nombre || '',
+            price: Number(priceVal) || 0,
+            images: images,
+            short_description: r.short_description || r.short || r.descripcion_corta || r.descripcion || r.Descripcion || '',
+            long_description: r.long_description || r.long || r.long_desc || r.descripcion_larga || r.DescripcionLarga || '',
+            sku: r.sku || r.SKU || '',
+            stock: stockVal !== undefined ? Number(stockVal) : undefined,
+            category: r.category || r.Category || '',
+            subcategory: r.subcategory || r.Subcategory || ''
+          };
+        });
+
+        renderCatalog();
+        checkHashOnLoad();
+        return;
+      }
+    }
+  }catch(err){
+    console.warn('No se pudo cargar products.xlsx:', err);
+  }
+
+  // Fallback: intentar cargar products.json
   try{
     const res = await fetch(PRODUCTS_JSON);
     products = await res.json();
@@ -25,7 +70,7 @@ async function loadProducts(){
     console.error('Error loading products.json', err);
     document.getElementById('catalog').innerHTML = '<p>Error cargando productos.</p>';
   }
-  }
+}
 
 /* --- Catalog rendering --- */
 function renderCatalog(list){
